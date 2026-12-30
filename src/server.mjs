@@ -129,14 +129,27 @@ function getIndexPageReply(url, memes) {
   return getResultsPageReply(url, takeRandom(results, maxResults), "");
 }
 
+const queryEmbeddings = new Map();
+
+async function getQueryEmbedding(query) {
+  const cached = queryEmbeddings.get(query);
+  if (cached) return cached;
+  const embedding = await encodeText(query);
+  if (queryEmbeddings.size >= 128) {
+    queryEmbeddings.delete(queryEmbeddings.keys().next().value);
+  }
+  queryEmbeddings.set(query, embedding);
+  return embedding;
+}
+
 async function getSearchPageReply(url, memes) {
   const query = url.searchParams.get("query");
-  if (query.length > 100) {
+  if (query === null || query.length > 100) {
     return {
       status: 400,
     };
   }
-  const textVec = await encodeText(query);
+  const textVec = await getQueryEmbedding(query);
   const map = new Map();
   for (const meme of memes) {
     const similarity = dotProduct(textVec, meme.embedding);
@@ -277,7 +290,12 @@ function logRequest(request, status, duration, consoleLog) {
     method: request.method,
     path: request.url,
     duration: Math.round(duration),
-    headers: request.headers,
+    headers: {
+      referer: request.headers.referer,
+      "cf-ipcountry": request.headers["cf-ipcountry"],
+      "x-forwarded-for": request.headers["x-forwarded-for"],
+      "user-agent": request.headers["user-agent"],
+    },
   };
   consoleLog(JSON.stringify(log));
 }

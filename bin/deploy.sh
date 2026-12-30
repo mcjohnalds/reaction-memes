@@ -54,7 +54,7 @@ tag=$(git rev-parse --short HEAD) || exit 1
 aws ecr get-login-password |
   docker login --username AWS --password-stdin "$registry" || exit 1
 
-docker build --platform linux/arm64 \
+docker build --pull --platform linux/arm64 \
   -t "$uri:$tag" -t "$uri:latest" . || exit 1
 
 docker push "$uri:$tag" || exit 1
@@ -69,6 +69,8 @@ docker pull $uri:$tag || exit 1
 docker rm -f reaction-memes 2>/dev/null || true
 docker run -d \
   --name reaction-memes \
+  --security-opt=no-new-privileges \
+  --cap-drop=ALL \
   --restart on-failure:5 \
   --memory 1500m \
   --memory-swap 1500m \

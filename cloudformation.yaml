@@ -121,7 +121,7 @@ Resources:
         ViewerCertificate:
           AcmCertificateArn: !Ref CertificateArn
           SslSupportMethod: sni-only
-          MinimumProtocolVersion: TLSv1.2_2021
+          MinimumProtocolVersion: TLSv1.2_2025
         Origins:
           - Id: ec2
             DomainName: !Ref OriginDomainName
@@ -134,6 +134,7 @@ Resources:
         DefaultCacheBehavior:
           TargetOriginId: ec2
           ViewerProtocolPolicy: redirect-to-https
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
           Compress: true
           AllowedMethods: [GET, HEAD]
           CachePolicyId: !Ref CachePolicy

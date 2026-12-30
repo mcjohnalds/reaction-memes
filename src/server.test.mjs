@@ -204,6 +204,11 @@ suite("/search", () => {
       }
     });
 
+    test("rejects a missing query", async () => {
+      const res = await sendRequest({ method: "GET", path: "/search" });
+      assert.equal(res.statusCode, 400);
+    });
+
     test("returns error on large query", async () => {
       const query = "a".repeat(200);
       const res = await sendRequest({
@@ -397,6 +402,10 @@ test("logs requests", async () => {
   assert.equal(json.path, "/script.mjs");
   assert(typeof json.duration === "number");
   assert.equal(json.headers.referer, "https://reactionmemes.app/");
+  assert.equal(json.headers["cf-ipcountry"], "US");
+  assert.equal(json.headers["x-forwarded-for"], "1.2.3.4");
+  assert.equal(json.headers.authorization, undefined);
+  assert.equal(json.headers.cookie, undefined);
 });
 
 test("escapeHTML()", () => {
@@ -442,6 +451,8 @@ function sendRequest({
     path: encodeURI(path),
     headers: {
       host,
+      authorization: "Bearer test",
+      cookie: "session=test",
       "user-agent":
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0.1 Safari/605.1.15",
       "accept-language": "en-US,en;q=0.9",
